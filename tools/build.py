@@ -1,12 +1,12 @@
 """Gradi statični sajt Horizon u dist/. Pokretanje: python3 tools/build.py"""
-import json, os, shutil, html, re, hashlib
+import json, os, shutil, html, hashlib
 from content import SITE, EMAIL, PHONE, PHONE_HREF, HERO_PTS, UI, HOUSES, ORDER, PRIVACY, rn
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
-IMG = json.load(open(os.path.join(SRC, "assets/img/images.json")))
-PLANS = {n: json.load(open(os.path.join(SRC, f"assets/plans/{n}.json"))) for n in ("terra", "luna-ground", "luna-upper")}
+IMG = json.load(open(os.path.join(SRC, "assets/img/images.json"), encoding="utf-8"))
+PLANS = {n: json.load(open(os.path.join(SRC, f"assets/plans/{n}.json"), encoding="utf-8")) for n in ("terra", "luna-ground", "luna-upper")}
 LANGS = ("en", "sr")
 
 def esc(s):
@@ -53,6 +53,7 @@ ICON = {
 }
 
 # ------------------------------------------------------------------ okvir stranice
+EXT_PRELOAD = '<link rel="preload" href="/assets/fonts/manrope-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
 def head(lang, path, title, desc, og="hero", noindex=False):
     alt_en = SITE + url("en", path)
     alt_sr = SITE + url("sr", path)
@@ -74,7 +75,7 @@ def head(lang, path, title, desc, og="hero", noindex=False):
 <meta name="theme-color" content="#141A22">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>{EXT_PRELOAD if lang == "sr" else ""}
 <link rel="stylesheet" href="/assets/css/site.css?v={VER}">
 <script>document.documentElement.classList.add("js")</script>
 <script src="/assets/js/main.js?v={VER}" defer></script>
@@ -83,12 +84,14 @@ def head(lang, path, title, desc, og="hero", noindex=False):
 def lang_switch(lang, path):
     def a(code, label):
         cur = ' aria-current="true"' if code == lang else ""
-        return f'<a class="lang__a" href="{url(code, path)}" hreflang="{code}" lang="{code}"{cur} aria-label="{label}">{code.upper()}</a>'
+        return f'<a class="lang__a" href="{url(code, path)}" hreflang="{code}" lang="{code}"{cur}>{code.upper()}<span class="vh"> {label}</span></a>'
     return f'<span class="lang">{a("en", "English")}{a("sr", "Srpski")}</span>'
 
+CUR_PAGE = ' aria-current="page"'
+MAILTO = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
 def header(lang, path, active=None, overlay=True):
     nav = "".join(
-        f'<a class="nav__a" href="{url(lang, "/" + h + "/")}"{" aria-current=\"page\"" if active == h else ""}>{HOUSES[h]["name"]}</a>' for h in ORDER)
+        f'<a class="nav__a" href="{url(lang, "/" + h + "/")}"{CUR_PAGE if active == h else ""}>{HOUSES[h]["name"]}</a>' for h in ORDER)
     return f'''<a class="skip" href="#content">{t(lang, "skip")}</a>
 <header class="hdr{" hdr--overlay" if overlay else ""}">
 <a class="hdr__logo" href="{url(lang, "/")}">Horizon</a>
@@ -102,7 +105,7 @@ def footer(lang, path):
 <div class="ftr__in">
 <div class="ftr__col"><span class="ftr__logo">Horizon</span><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:{PHONE_HREF}">{PHONE}</a></div>
 <nav class="ftr__col" aria-label="{t(lang, "footer_nav")}">{links}<a href="{url(lang, "/book/")}" data-booking>{t(lang, "book")}</a><a href="{url(lang, "/privacy/")}">{t(lang, "privacy")}</a></nav>
-<div class="ftr__col ftr__col--end">{lang_switch(lang, path)}<p class="note">{t(lang, "concept")}</p><a href="https://sienna-studio.netlify.app">{t(lang, "site_by")}</a></div>
+<div class="ftr__col ftr__col--end">{lang_switch(lang, path)}<p class="note">{t(lang, "concept")}</p><p class="note">{t(lang, "site_by")}</p></div>
 </div>
 </footer>'''
 
@@ -123,6 +126,7 @@ def i18n(lang):
     return '<script type="application/json" id="i18n">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + '</script>'
 
 def page(lang, path, title, desc, body, og="hero", cls="", noindex=False, booking=True):
+    if path == "/404/": path = "/"
     book = booking_dialog(lang) + i18n(lang) if booking else i18n(lang)
     return (head(lang, path, title, desc, og, noindex) +
             f'\n<body class="{cls}">\n{body}\n{menu_dialog(lang, path)}\n{book}\n</body>\n</html>\n')
@@ -158,7 +162,7 @@ def booking_dialog(lang):
 <div class="booking__img" aria-hidden="true">{pic("hero", "", sizes="50vw")}</div>
 <div class="booking__panel">
 <div class="booking__top"><span class="booking__logo">Horizon</span><button type="button" class="iconbtn" aria-label="{t(lang, "close")}" data-close>{ICON["close"]}</button></div>
-<h2 id="bk-h" class="booking__h">{t(lang, "book_private")}</h2>
+<h2 id="bk-h" class="booking__h" tabindex="-1" data-dialog-focus>{t(lang, "book_private")}</h2>
 <p class="lead">{t(lang, "panel_lead")}</p>
 {form(lang, "both", "panel")}
 </div>
@@ -204,7 +208,7 @@ def home(lang):
              + open_view(lang, "luna-ground", "luna", L["cutaway"], L["cutaway_alt"][lang], "300,140,1160,880", tags_html(L["tags_ground"], lang), "Luna", L["panel_ground"][lang], ("Ground floor · 180 m²" if lang == "en" else "Prizemlje · 180 m²"), "right", floor_toggle(lang, "ground")))
     houses_list = "".join(f'<a class="hlist__a" href="{url(lang, "/" + h + "/")}"><span class="hlist__name">{HOUSES[h]["name"]}</span><span class="hlist__meta">{HOUSES[h]["meta_short"][lang]} {ICON["chev_r"]}</span></a>' for h in ORDER)
     body = f'''{header(lang, "/", None, True)}
-<div class="loader" aria-hidden="true" data-loader><p class="loader__logo">Horizon</p><p class="loader__sub">Terra · Luna</p>
+<div class="loader" data-loader><p class="loader__logo" aria-hidden="true">Horizon</p><p class="loader__sub" aria-hidden="true">Terra · Luna</p>
 <div class="loader__slow" data-slow hidden><p role="status">{t(lang, "slow")}</p><p>{t(lang, "slow2")}</p><div class="btns btns--center"><a class="btn btn--ghost" href="{url(lang, "/terra/")}">Terra</a><a class="btn btn--ghost" href="{url(lang, "/luna/")}">Luna</a></div></div>
 <div class="loader__bar" role="progressbar" aria-label="{t(lang, "loading")}"><span></span></div></div>
 <main id="content" tabindex="-1" class="home" data-home>
@@ -249,7 +253,7 @@ def plan_block(lang, plan_key, alt, ghost=False, idx=0):
     scale = 5 * p["scale_px_per_m"] / W * 100
     legend = f'''<div class="pl__legend"><span class="pl__scale" style="--w:{scale:.2f}%"><i></i><span>0</span><span>5 m</span></span>
 <span class="lg lg--wall">{t(lang, "legend_wall")}</span><span class="lg lg--glass">{t(lang, "legend_glass")}</span><span class="lg lg--out">{t(lang, "legend_out")}</span>{f'<span class="lg lg--ghost">{t(lang, "legend_ghost")}</span>' if ghost else ""}
-<span class="pl__north" aria-label="north"><svg width="14" height="20" viewBox="0 0 14 20" aria-hidden="true"><path d="M7 0 L14 20 L7 15 L0 20 Z" fill="currentColor"/></svg>{t(lang, "north")}</span></div>'''
+<span class="pl__north"><svg width="14" height="20" viewBox="0 0 14 20" aria-hidden="true"><path d="M7 0 L14 20 L7 15 L0 20 Z" fill="currentColor"/></svg>{t(lang, "north")}</span></div>'''
     small_html = ""
     if small:
         small_html = f'<ol class="pl__small" aria-label="{t(lang, "small_rooms")}">' + "".join(f"<li>{esc(s)}</li>" for s in small) + "</ol>"
@@ -425,8 +429,10 @@ def tour_page(lang, house):
 <template data-tilt-denied>{t(lang, "tilt_denied")}</template>
 {footer(lang, f"/{house}/tour/")}'''
     title = f'{h["name"]} — {"tour" if lang == "en" else "obilazak"} | Horizon'
-    desc = (f'Walk through {h["name"]} room by room: ' if lang == "en" else f'Obiđi kuću {h["name"]} prostoriju po prostoriju: ') + h["rooms"][0][3][lang]
-    return page(lang, f"/{house}/tour/", title, desc[:158], body, h["hero"], "p-tour")
+    first = h["rooms"][0][3][lang]
+    desc = (f'Walk through {h["name"]} room by room: ' if lang == "en" else f'Obiđi kuću {h["name"]} prostoriju po prostoriju: ') + first[0].lower() + first[1:]
+    if len(desc) > 158: desc = desc[:150].rsplit(" ", 1)[0] + "…"
+    return page(lang, f"/{house}/tour/", title, desc, body, h["hero"], "p-tour")
 
 # ------------------------------------------------------------------ ostale stranice
 def book_page(lang):
@@ -444,16 +450,16 @@ def thanks_page(lang):
 <main id="content" tabindex="-1" class="bookp wrap"><h1 class="h1">{t(lang, "thanks", name="").replace(", .", ".").replace(" .", ".")}</h1>
 <p class="lead">{t(lang, "thanks_text", of="")}</p><div class="btns"><a class="btn btn--primary" href="{url(lang, "/")}">{t(lang, "back_home")}</a></div></main>
 {footer(lang, "/book/thanks/")}'''
-    return page(lang, "/book/thanks/", "Horizon", t(lang, "panel_lead"), body, "hero", "p-book", noindex=True, booking=False)
+    return page(lang, "/book/thanks/", ("Request sent | Horizon" if lang == "en" else "Zahtev je poslat | Horizon"), t(lang, "panel_lead"), body, "hero", "p-book", noindex=True, booking=False)
 
 def privacy_page(lang):
-    secs = "".join(f'<h2 class="h3">{h}</h2><p>{p.format(email=f"<a href=\"mailto:{EMAIL}\">{EMAIL}</a>")}</p>' for h, p in PRIVACY[lang])
+    secs = "".join(f'<h2 class="h3">{h}</h2><p>{p.format(email=MAILTO)}</p>' for h, p in PRIVACY[lang])
     body = f'''{header(lang, "/privacy/", None, False)}
 <main id="content" tabindex="-1" class="prose">
 <h1 class="h1">{t(lang, "privacy_h1")}</h1><p class="prose__date">{t(lang, "updated")}</p>{secs}
 </main>
 {footer(lang, "/privacy/")}'''
-    return page(lang, "/privacy/", f'{t(lang, "privacy_h1")} | Horizon', PRIVACY[lang][1][1][:155], body, "hero", "p-privacy")
+    return page(lang, "/privacy/", f'{t(lang, "privacy_h1")} | Horizon', PRIVACY[lang][1][1][:150].rsplit(" ", 1)[0] + "…", body, "hero", "p-privacy")
 
 def notfound_page(lang):
     body = f'''{header(lang, "/", None, True)}
@@ -470,7 +476,7 @@ def write(path, content):
     if full.endswith("/"):
         full += "index.html"
     os.makedirs(os.path.dirname(full), exist_ok=True)
-    open(full, "w").write(content)
+    open(full, "w", encoding="utf-8").write(content)
 
 def main():
     global VER

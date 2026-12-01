@@ -5,8 +5,6 @@
 @font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/instrument-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manrope-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Manrope";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/manrope-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Manrope";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/manrope-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Manrope";font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/manrope-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 /* ---------- vrednosti ---------- */
 :root{
@@ -67,7 +65,7 @@ p{margin:0;text-wrap:pretty}
 .floor--full .sel{flex:1;justify-content:center}
 
 /* ---------- zaglavlje ---------- */
-.hdr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:calc(24px + var(--safe-t)) var(--pad) 24px;position:relative;z-index:20}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:calc(24px + var(--safe-t)) max(var(--pad),env(safe-area-inset-right)) 24px max(var(--pad),env(safe-area-inset-left));position:relative;z-index:20}
 .hdr--overlay{position:absolute;top:0;left:0;right:0}
 .hdr--overlay::before{content:"";position:absolute;inset:0 0 auto;height:200px;background:linear-gradient(180deg,rgba(14,18,24,.88),rgba(14,18,24,0));z-index:-1;pointer-events:none}
 .hdr__logo{font-family:var(--serif);font-size:30px;min-height:44px;display:flex;align-items:center}
@@ -216,7 +214,6 @@ body:has(dialog[open]){overflow:hidden}
 .ov__stage{position:absolute;inset:0;overflow:hidden}
 .ov__img{position:absolute}
 .ov__img img{width:100%;height:100%;object-fit:fill}
-.ov__img.is-fade{-webkit-mask-image:var(--mask);mask-image:var(--mask)}
 .ov__zones{position:absolute;pointer-events:none}
 .ov__zones a{pointer-events:auto}
 .zone__bg{fill:none;stroke:rgba(14,18,24,.8);stroke-width:6;vector-effect:non-scaling-stroke}
@@ -424,12 +421,13 @@ a:hover>.zone{fill-opacity:3}
 .above__btns .btn{width:100%}
 
 /* ---------- obilazak ---------- */
-.p-tour .thdr{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:calc(24px + var(--safe-t)) var(--pad) 24px;font-size:15px;background:linear-gradient(180deg,rgba(14,18,24,.88),rgba(14,18,24,0))}
+.p-tour .thdr{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:calc(24px + var(--safe-t)) max(var(--pad),env(safe-area-inset-right)) 24px max(var(--pad),env(safe-area-inset-left));font-size:15px;background:linear-gradient(180deg,rgba(14,18,24,.88),rgba(14,18,24,0))}
 .thdr__back{display:flex;align-items:center;gap:8px;min-height:44px}
 .thdr__house{font-family:var(--serif);font-size:26px}
 .thdr__links{display:flex;gap:24px;align-items:center}
 .thdr__links>a{display:flex;align-items:center;min-height:44px}
-.tour__still,.tmore,.troom__exs{display:none}
+.tmore,.troom__exs,.tour__note{display:none}
+.tour__h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tnav{position:fixed;right:var(--pad);top:200px;z-index:15;display:flex;flex-direction:column;gap:6px;font-size:15px;padding:20px 24px;background:rgba(14,18,24,.78)}
 .tnav__a{display:flex;align-items:center;gap:14px;min-height:36px;color:var(--soft)}
 .tnav__bar{width:12px;height:1px;background:var(--soft);transition:width .2s}
@@ -458,12 +456,13 @@ html:has(.p-tour){scroll-snap-type:y mandatory}
 .tend__links{display:flex;gap:32px;justify-content:center;margin-top:28px;font-size:15px}
 .p-tour .ftr{scroll-snap-align:end}
 .tmob{display:none}
-@media (max-width:1100px){.tnav{display:none}}
+@media (max-width:1100px){.tnav{top:96px;padding:12px 16px;font-size:14px;gap:2px}}
+@media (max-width:699px){.tnav{display:none}}
 @media (max-width:699px){
   .p-tour .thdr{padding:calc(8px + var(--safe-t)) 8px 8px 12px;background:linear-gradient(180deg,rgba(14,18,24,.88),rgba(14,18,24,.6) 70%,rgba(14,18,24,0))}
   .thdr__links .thdr__book,.thdr__links .lang{display:none}
   .thdr__house{font-size:22px}
-  .troom__shade{height:62%}
+  .troom__shade{height:70%;background:linear-gradient(180deg,rgba(14,18,24,0),rgba(14,18,24,.78) 38%,rgba(14,18,24,.97))}
   .troom__txt{left:20px;right:20px;bottom:calc(132px + var(--safe-b))}
   .troom__h{font-size:46px}
   .troom__p{font-size:16px;line-height:1.5;margin-top:8px}
@@ -471,7 +470,7 @@ html:has(.p-tour){scroll-snap-type:y mandatory}
   .thud__prog{width:100%;max-width:none;gap:4px}
   .thud__scroll{display:none}
   .tmob{display:block}
-  .tmob__bar{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;gap:8px;padding:12px 20px calc(16px + var(--safe-b));background:rgba(14,18,24,.92)}
+  .tmob__bar{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;gap:8px;padding:12px max(20px,env(safe-area-inset-right)) calc(16px + var(--safe-b)) max(20px,env(safe-area-inset-left));background:rgba(14,18,24,.92)}
   .tmob__rooms{flex:1;min-height:52px}
   .tmob__bar .iconbtn--box{width:52px;height:52px}
   .tmob__tilt{position:fixed;top:calc(64px + var(--safe-t));right:12px;z-index:16;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--dark);font-size:15px;border-radius:22px}
@@ -501,9 +500,9 @@ html:has(.p-tour){scroll-snap-type:y mandatory}
   html:not(.motion-on) .p-tour .thdr{position:relative;background:none}
   html:not(.motion-on) .tour{max-width:calc(var(--max) + 2 * var(--pad));margin:0 auto;padding:48px var(--pad) 96px;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,3fr);gap:24px 64px}
   html:not(.motion-on) .tour__still{display:block;grid-column:2}
-  html:not(.motion-on) .tour__note{font-size:15px;line-height:1.6;color:var(--soft);margin-bottom:24px}
+  html:not(.motion-on) .tour__note{display:block;font-size:15px;line-height:1.6;color:var(--soft);margin-bottom:24px}
   html:not(.motion-on) .tour__note a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-  html:not(.motion-on) .tour__h1{font-family:var(--serif);font-size:clamp(48px,6vw,88px);line-height:.95}
+  html:not(.motion-on) .tour__h1{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;font-family:var(--serif);font-size:clamp(48px,6vw,88px);line-height:.95}
   html:not(.motion-on) .tnav{position:sticky;top:24px;right:auto;grid-column:1;grid-row:1 / span 4;align-self:start;background:none;padding:0;display:flex}
   html:not(.motion-on) .tnav__a--more{display:flex}
   html:not(.motion-on) .tour__rooms{grid-column:2;display:flex;flex-direction:column;gap:72px}
@@ -533,6 +532,7 @@ html:has(.p-tour){scroll-snap-type:y mandatory}
   html:not(.motion-on) .tnav__a{white-space:nowrap;min-height:44px}
   html:not(.motion-on) .tnav__bar{display:none}
   html:not(.motion-on) .tnav__a[aria-current]{box-shadow:inset 0 -2px 0 var(--amber)}
+  html:not(.motion-on) .troom,html:not(.motion-on) .tmore{scroll-margin-top:84px}
   html:not(.motion-on) .troom__exs{grid-template-columns:1fr}
 }
 

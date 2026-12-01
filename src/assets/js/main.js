@@ -17,12 +17,12 @@
   };
 
   /* ------------------------------------------------ dijalozi */
-  let opener = null;
   function openDialog(d, from) {
     if (!d || d.open) return;
-    opener = from || document.activeElement;
+    d._opener = from || document.activeElement;
     d.showModal();
-    d._opener = opener;
+    const h = d.querySelector("[data-dialog-focus]");
+    if (h) h.focus();
   }
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-close]");
@@ -31,7 +31,10 @@
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => { const o = d._opener; if (o && o.focus && document.contains(o)) o.focus({ preventScroll: true }); });
     // klik van sadržaja (na pozadinu) zatvara
-    d.addEventListener("click", (e) => { if (e.target === d && !d.matches(".menu,.pv,.lb,.above")) d.close(); });
+    d.addEventListener("click", (e) => {
+      if (d.matches(".booking")) { if (!e.target.closest(".booking__panel")) d.close(); return; }
+      if (e.target === d && !d.matches(".menu,.pv,.lb,.above")) d.close();
+    });
   });
 
   // meni
@@ -50,7 +53,7 @@
   });
 
   /* ------------------------------------------------ forma */
-  function formKey(f) { return "form:" + (f.dataset.where || "x"); }
+  function formKey(f) { return "form:" + (f.dataset.where || "x") + ":" + location.pathname; }
   function saveForm(f) {
     const o = {};
     $$("input,select,textarea", f).forEach((el) => {
@@ -123,6 +126,7 @@
       } catch (err) {
         net.hidden = false;
         btn.removeAttribute("aria-busy"); btn.disabled = false; lbl.textContent = I.f_submit; const sp = $(".spin", btn); if (sp) sp.remove();
+        const rb = $("button", net); if (rb) rb.focus();
       } finally { clearTimeout(to); }
     });
   }
@@ -175,7 +179,8 @@
 
     // otvaranje kuće
     const views = Object.fromEntries($$("[data-view]", home).map((v) => [v.dataset.view, v]));
-    let current = null, returnTo = null, hoverT = null, suppress = false;
+    let current = null, returnTo = null, hoverT = null, suppress = false, lastPt = [-1, -1];
+    addEventListener("pointermove", (e) => { lastPt = [e.clientX, e.clientY]; }, { passive: true });
     function layout(view) {
       const st = $("[data-stage]", view), pnl = $(".ov__panel", view);
       const R = st.getBoundingClientRect(), P = pnl.getBoundingClientRect();
@@ -238,7 +243,10 @@
     }
     function closeView() {
       if (!current) return;
-      current.hidden = true; current = null; suppress = true;
+      current.hidden = true; current = null;
+      // ako je miš ostao tačno na natpisu, ne otvaraj ponovo dok ga ne napusti
+      const under = document.elementFromPoint(lastPt[0], lastPt[1]);
+      suppress = !!(under && under.closest(".hlabel"));
       history.replaceState(null, "", location.pathname + location.search);
       if (returnTo && returnTo.focus) returnTo.focus({ preventScroll: true });
     }
@@ -295,10 +303,10 @@
       if (keepCenter) { area.scrollLeft = cx * area.scrollWidth - area.clientWidth / 2; area.scrollTop = cy * area.scrollHeight - area.clientHeight / 2; }
     }
     function fit() { z = 1; canvas.style.setProperty("--zw", "100%"); base = fitWidth(); canvas.style.setProperty("--zw", base + 48 + "px"); area.scrollTo(0, 0); }
-    function setFloor(f) {
-      // telefon: dodir na sličicu plana otvara plan preko celog ekrana
+    // telefon: dodir na sličicu plana otvara plan preko celog ekrana
     $$(".split__plan .pl__draw").forEach((d) => d.addEventListener("click", () => { if (phone.matches) { const b = $("[data-open-plan]"); b && b.click(); } }));
-        $$("[data-pv-floor]", pv).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pvFloor === f)));
+    function setFloor(f) {
+      $$("[data-pv-floor]", pv).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.pvFloor === f)));
       $$("[data-pv-pane]", pv).forEach((p) => (p.hidden = p.dataset.pvPane !== f));
     }
     $$("[data-open-plan]").forEach((b) => b.addEventListener("click", () => {
@@ -373,19 +381,29 @@
     function setRoom(i) {
       if (i === cur) return; cur = i;
       navLinks.forEach((a) => { if (+a.dataset.roomLink === i) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
+      const more = $(".tnav__a--more"); if (more) more.removeAttribute("aria-current");
+      // vodoravni spisak soba (statična verzija na telefonu) prati trenutnu sobu
+      const tn = $(".tnav"); const ca = tn && $(`.tnav [data-room-link="${i}"]`);
+      if (tn && ca && tn.scrollWidth > tn.clientWidth) tn.scrollTo({ left: ca.offsetLeft - 20, behavior: "auto" });
       prog.forEach((s, k) => s.classList.toggle("on", k <= i));
       if (userMoved && live && i >= 0) live.textContent = fmt(I.room_of, { i: i + 1, n }) + ": " + $(".troom__h", rooms[i]).textContent;
     }
     const io = new IntersectionObserver((ents) => {
       ents.forEach((en) => {
         if (!en.isIntersecting) return;
-        if (en.target.classList.contains("tend")) { hud && hud.classList.add("is-end"); return; }
+        if (en.target.classList.contains("tend")) { hud && hud.classList.add("is-end"); cur = n; navLinks.forEach((a) => a.removeAttribute("aria-current")); return; }
         hud && hud.classList.remove("is-end");
         setRoom(+en.target.dataset.room);
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
     rooms.forEach((r) => io.observe(r));
     const end = $(".tend", tour); end && io.observe(end);
+    const moreSec = $(".tmore", tour);
+    if (moreSec) new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting || !still()) return;
+      navLinks.forEach((a) => a.removeAttribute("aria-current")); cur = n;
+      const m = $(".tnav__a--more"); if (m) m.setAttribute("aria-current", "step");
+    }), { rootMargin: "-45% 0px -45% 0px" }).observe(moreSec);
     setRoom(0);
     ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => (userMoved = true), { passive: true, once: true }));
     function go(d) {
@@ -400,7 +418,7 @@
         if (!(e.target.closest && e.target.closest("a,button") && (e.key === "PageDown" || e.key === "PageUp"))) return;
       }
       if (still()) return;
-      if (["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey) { e.preventDefault(); go(1); }
+      if (["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey) { if (cur >= n) return; e.preventDefault(); go(1); }
       else if (["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)) { e.preventDefault(); go(-1); }
     });
     $$("[data-step]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.step)));
