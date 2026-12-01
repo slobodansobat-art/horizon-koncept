@@ -11,6 +11,6 @@ Koncept-sajt (portfolio) za dve izmišljene kuće. Statični HTML/CSS/JS, bez ok
 Lokalno: `python3 tools/build.py && cd dist && python3 -m http.server`
 
 Netlify: build komanda `python3 tools/build.py`, objavljuje se `dist/`. Forma radi preko Netlify Forms (ime forme `viewing`).
-Pre objave promeniti `SITE` u `tools/content.py` na pravu adresu (canonical, hreflang, sitemap, slika za deljenje).
+Adresa: https://horizon-koncept.netlify.app (`SITE` u `tools/content.py`). Svaki push na `main` automatski objavljuje sajt.
 
 Video (obilazak, spuštanje kamere, okretanje kuće) još nije ubačen: obilazak trenutno radi sa slikama.

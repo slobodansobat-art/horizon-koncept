@@ -1,6 +1,6 @@
 """Sav sadržaj sajta na engleskom i srpskom. Redosled kuća svuda: Terra, pa Luna."""
 
-SITE = "https://horizon-quarter.netlify.app"  # menja se pri postavljanju na pravu adresu
+SITE = "https://horizon-koncept.netlify.app"
 EMAIL = "hello@horizonquarter.example"
 PHONE_HREF = "+381110000000"
 PHONE = "+381 11 000 0000"
