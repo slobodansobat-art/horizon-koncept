@@ -1,0 +1,194 @@
+{
+ "w": 718.0,
+ "h": 628.0,
+ "scale_px_per_m": 20,
+ "labels": [
+  {
+   "x": 122.0,
+   "y": 477.0,
+   "name": "Primary bedroom",
+   "area": 32,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 140
+  },
+  {
+   "x": 82.0,
+   "y": 387.0,
+   "name": "Closet",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 164.0,
+   "y": 397.0,
+   "name": "Primary bath",
+   "area": 10,
+   "fs": 13,
+   "small": true,
+   "pool": false,
+   "outdoor": false,
+   "rw": 56.0
+  },
+  {
+   "x": 242.0,
+   "y": 467.0,
+   "name": "Bedroom 2",
+   "area": 28,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 100
+  },
+  {
+   "x": 272.0,
+   "y": 387.0,
+   "name": "Family bath",
+   "area": 12,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 100
+  },
+  {
+   "x": 342.0,
+   "y": 387.0,
+   "name": "Laundry",
+   "area": null,
+   "fs": 13,
+   "small": true,
+   "pool": false,
+   "outdoor": false,
+   "rw": 40
+  },
+  {
+   "x": 342.0,
+   "y": 467.0,
+   "name": "Bedroom 3",
+   "area": 28,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 100
+  },
+  {
+   "x": 222.0,
+   "y": 347.0,
+   "name": "Glass gallery",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 340
+  },
+  {
+   "x": 472.0,
+   "y": 452.0,
+   "name": "Kitchen and dining",
+   "area": 56,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 160
+  },
+  {
+   "x": 472.0,
+   "y": 282.0,
+   "name": "Living room",
+   "area": 80,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 160
+  },
+  {
+   "x": 442.0,
+   "y": 132.0,
+   "name": "Entrance hall",
+   "area": 25,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 100
+  },
+  {
+   "x": 522.0,
+   "y": 157.0,
+   "name": "WC",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 322.0,
+   "y": 142.0,
+   "name": "Garage",
+   "area": 42,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 140
+  },
+  {
+   "x": 152.0,
+   "y": 222.0,
+   "name": "Private courtyard",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 340
+  },
+  {
+   "x": 332.0,
+   "y": 272.0,
+   "name": "Timber deck",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 120
+  },
+  {
+   "x": 612.0,
+   "y": 172.0,
+   "name": "Entry court",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 120
+  },
+  {
+   "x": 302.0,
+   "y": 557.0,
+   "name": "Valley terrace",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 500
+  }
+ ]
+}

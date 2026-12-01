@@ -1,0 +1,117 @@
+{
+ "w": 572.0,
+ "h": 522.0,
+ "scale_px_per_m": 20,
+ "labels": [
+  {
+   "x": 116.0,
+   "y": 312.0,
+   "name": "Primary bedroom",
+   "area": 42,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 140
+  },
+  {
+   "x": 241.0,
+   "y": 312.0,
+   "name": "Bedroom 2",
+   "area": 33,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 110.0
+  },
+  {
+   "x": 351.0,
+   "y": 312.0,
+   "name": "Bedroom 3",
+   "area": 33,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 110.0
+  },
+  {
+   "x": 86.0,
+   "y": 186.0,
+   "name": "Primary bath",
+   "area": 16,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 80
+  },
+  {
+   "x": 156.0,
+   "y": 186.0,
+   "name": "Closet",
+   "area": 12,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 296.0,
+   "y": 211.0,
+   "name": "Hall",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 220
+  },
+  {
+   "x": 216.0,
+   "y": 171.0,
+   "name": "Bath",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 336.0,
+   "y": 171.0,
+   "name": "Bath",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 276.0,
+   "y": 196.0,
+   "name": "Stairs",
+   "area": null,
+   "fs": 13,
+   "small": true,
+   "pool": false,
+   "outdoor": false,
+   "rw": 40
+  },
+  {
+   "x": 386.0,
+   "y": 171.0,
+   "name": "Laundry",
+   "area": null,
+   "fs": 13,
+   "small": true,
+   "pool": false,
+   "outdoor": false,
+   "rw": 40
+  }
+ ]
+}

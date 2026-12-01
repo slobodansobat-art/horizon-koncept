@@ -1,0 +1,128 @@
+{
+ "w": 572.0,
+ "h": 522.0,
+ "scale_px_per_m": 20,
+ "labels": [
+  {
+   "x": 136.0,
+   "y": 211.0,
+   "name": "Living room",
+   "area": 58,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 180
+  },
+  {
+   "x": 330.0,
+   "y": 239.0,
+   "name": "Kitchen and dining",
+   "area": 58,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 180
+  },
+  {
+   "x": 96.0,
+   "y": 111.0,
+   "name": "Study",
+   "area": 18,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 100
+  },
+  {
+   "x": 226.0,
+   "y": 111.0,
+   "name": "Entrance hall",
+   "area": 28,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 160
+  },
+  {
+   "x": 326.0,
+   "y": 111.0,
+   "name": "WC",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 40
+  },
+  {
+   "x": 376.0,
+   "y": 111.0,
+   "name": "Pantry",
+   "area": 10,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 60
+  },
+  {
+   "x": 466.0,
+   "y": 146.0,
+   "name": "Garage",
+   "area": 42,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 120
+  },
+  {
+   "x": 276.0,
+   "y": 196.0,
+   "name": "Stairs",
+   "area": null,
+   "fs": 13,
+   "small": false,
+   "pool": false,
+   "outdoor": false,
+   "rw": 40
+  },
+  {
+   "x": 226.0,
+   "y": 311.0,
+   "name": "Covered terrace",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 360
+  },
+  {
+   "x": 226.0,
+   "y": 364.0,
+   "name": "Pool terrace",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": false,
+   "outdoor": true,
+   "rw": 360
+  },
+  {
+   "x": 226.0,
+   "y": 428.0,
+   "name": "Pool",
+   "area": null,
+   "fs": 14,
+   "small": false,
+   "pool": true,
+   "outdoor": true,
+   "rw": 320
+  }
+ ]
+}
