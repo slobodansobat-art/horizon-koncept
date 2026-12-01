@@ -31,8 +31,10 @@
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => { const o = d._opener; if (o && o.focus && document.contains(o)) o.focus({ preventScroll: true }); });
     // klik van sadržaja (na pozadinu) zatvara
+    let downOut = false;
+    d.addEventListener("pointerdown", (e) => { downOut = !e.target.closest(".booking__panel"); });
     d.addEventListener("click", (e) => {
-      if (d.matches(".booking")) { if (!e.target.closest(".booking__panel")) d.close(); return; }
+      if (d.matches(".booking")) { if (downOut && !e.target.closest(".booking__panel")) d.close(); downOut = false; return; }
       if (e.target === d && !d.matches(".menu,.pv,.lb,.above")) d.close();
     });
   });
@@ -155,7 +157,9 @@
     const heroImg = $(".home__img img", home);
     const loader = $("[data-loader]");
     let done = false;
-    const finish = () => { if (done) return; done = true; loader && loader.classList.add("is-done"); setTimeout(() => loader && loader.remove(), 450); };
+    const rest = [$(".skip"), $(".hdr"), home].filter(Boolean);
+    if (loader) rest.forEach((el) => (el.inert = true));
+    const finish = () => { if (done) return; done = true; rest.forEach((el) => (el.inert = false)); loader && loader.classList.add("is-done"); setTimeout(() => loader && loader.remove(), 450); };
     if (heroImg.complete && heroImg.naturalWidth) finish(); else { heroImg.addEventListener("load", finish); heroImg.addEventListener("error", finish); }
     setTimeout(() => { if (!done && loader) { const s = $("[data-slow]", loader); if (s) s.hidden = false; } }, 8000);
     setTimeout(finish, 20000);
@@ -403,7 +407,7 @@
       if (!en.isIntersecting || !still()) return;
       navLinks.forEach((a) => a.removeAttribute("aria-current")); cur = n;
       const m = $(".tnav__a--more"); if (m) m.setAttribute("aria-current", "step");
-    }), { rootMargin: "-45% 0px -45% 0px" }).observe(moreSec);
+    }), { threshold: 0.6 }).observe(moreSec);
     setRoom(0);
     ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, () => (userMoved = true), { passive: true, once: true }));
     function go(d) {

@@ -53,7 +53,7 @@ ICON = {
 }
 
 # ------------------------------------------------------------------ okvir stranice
-EXT_PRELOAD = '<link rel="preload" href="/assets/fonts/manrope-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
+EXT_PRELOAD = '<link rel="preload" href="/assets/fonts/manrope-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/instrument-serif-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
 def head(lang, path, title, desc, og="hero", noindex=False):
     alt_en = SITE + url("en", path)
     alt_sr = SITE + url("sr", path)
