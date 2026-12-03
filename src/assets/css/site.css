@@ -180,6 +180,7 @@ body:has(dialog[open]){overflow:hidden}
 .home__hits polygon{fill:transparent;pointer-events:all;cursor:pointer}
 .home__tags,.home__labels{position:absolute;inset:0;pointer-events:none}
 .ltag{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:13px;line-height:1.3;white-space:nowrap;background:rgba(14,18,24,.82);transform:translate(-12px,-50%);opacity:0;transition:opacity .3s ease .1s}
+.ltag--l{flex-direction:row-reverse;transform:translate(calc(-100% + 12px),-50%)}
 .ltag__dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
 .home.is-terra .ltag--terra,.home.is-luna .ltag--luna,.home.is-ground .ltag--ground{opacity:1}
 .hlabel{position:absolute;transform:translate(-50%,calc(-100% + 4px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;transition:translate .45s var(--ease)}

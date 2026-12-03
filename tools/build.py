@@ -185,7 +185,7 @@ LIFT_TAGS = {
     "terra": [(985, 668, {"en": "Bedrooms", "sr": "Spavaće sobe"}), (1205, 660, {"en": "Courtyard", "sr": "Dvorište"}),
               (1090, 742, {"en": "Living room", "sr": "Dnevna soba"}), (1405, 722, {"en": "Kitchen", "sr": "Kuhinja"})],
     "ground": [(1215, 812, {"en": "Living room", "sr": "Dnevna soba"}), (1420, 896, {"en": "Kitchen and spiral stair", "sr": "Kuhinja i spiralne stepenice"}),
-               (1130, 962, {"en": "Covered terrace", "sr": "Natkrivena terasa"})],
+               (1100, 962, {"en": "Covered terrace", "sr": "Natkrivena terasa"}, "l")],
     "luna": [(1150, 812, {"en": "Three bedrooms upstairs", "sr": "Tri spavaće sobe na spratu"}), (1478, 868, {"en": "Baths and closet", "sr": "Kupatila i garderober"})],
 }
 
@@ -198,7 +198,7 @@ def home(lang):
               f'<img class="lift lift--ground" src="/assets/img/lift_luna_ground.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["luna_ground"])}" decoding="async">')
     hits = "".join(f'<a href="{url(lang, "/" + ("luna" if h == "pool" else h) + "/")}" data-hit="{"ground" if h == "pool" else h}" tabindex="-1" aria-hidden="true"><polygon points="{" ".join(f"{x},{y}" for x, y in POLYS[h])}"/></a>' for h in ("terra", "luna", "pool"))
     hit_svg = f'<svg class="home__hits" viewBox="0 0 1920 1084" preserveAspectRatio="none" aria-hidden="true">{hits}</svg>'
-    tags = "".join(f'<span class="ltag ltag--{h}" style="left:{x / 19.2:.3f}%;top:{y / 10.84:.3f}%" aria-hidden="true"><span class="ltag__dot"></span>{esc(lbl[lang])}</span>' for h in ("terra", "luna", "ground") for x, y, lbl in LIFT_TAGS[h])
+    tags = "".join(f'<span class="ltag ltag--{h}{" ltag--l" if len(tg) > 3 else ""}" style="left:{tg[0] / 19.2:.3f}%;top:{tg[1] / 10.84:.3f}%" aria-hidden="true"><span class="ltag__dot"></span>{esc(tg[2][lang])}</span>' for h in ("terra", "luna", "ground") for tg in LIFT_TAGS[h])
     labels = "".join(
         f'<a class="hlabel" href="{url(lang, "/" + h + "/")}" data-house="{h}" style="left:{HERO_PTS[h][0] * 100:.2f}%;top:{HERO_PTS[h][1] * 100:.2f}%"><span class="hlabel__name">{HOUSES[h]["name"]}<span class="hlabel__meta">{HOUSES[h]["meta_short"][lang]}</span></span><span class="hlabel__stem" aria-hidden="true"></span><span class="hlabel__dot" aria-hidden="true"></span></a>'
         for h in ORDER)

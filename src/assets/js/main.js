@@ -171,7 +171,10 @@
       const fw = Math.max(W, H * AR), fh = Math.max(H, W / AR);
       const cs = getComputedStyle(frame); const ox = parseFloat(cs.getPropertyValue("--ox")) || 0.5, oy = parseFloat(cs.getPropertyValue("--oy")) || 0.5;
       const up = parseFloat(cs.getPropertyValue("--up")) || 0; // pomeranje slike naviše (deo visine), da kuće budu bliže sredini ekrana
-      Object.assign(frame.style, { width: fw + "px", height: fh + "px", left: (W - fw) * ox + "px", top: (H - fh) * oy - fh * up + "px" });
+      let top = (H - fh) * oy - fh * up;
+      // na niskim/širokim ekranima podigni sliku dok dno Lune (96% visine slike) ne bude iznad donje ivice
+      if (up > 0) top = Math.min(top, H - 28 - fh * 0.96);
+      Object.assign(frame.style, { width: fw + "px", height: fh + "px", left: (W - fw) * ox + "px", top: top + "px" });
       stage.style.setProperty("--fh", fh / 100 + "px");
     }
     fitFrame();
