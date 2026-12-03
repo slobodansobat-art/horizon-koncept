@@ -174,7 +174,8 @@ body:has(dialog[open]){overflow:hidden}
 .home__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,18,24,.86) 0,rgba(14,18,24,.55) 30%,rgba(14,18,24,0) 52%);pointer-events:none}
 .lift,.lift-front{position:absolute;pointer-events:none;opacity:0}
 .lift{transition:opacity .35s ease,translate .45s var(--ease),filter .45s ease}
-.home.is-terra .lift--terra,.home.is-luna .lift--luna,.home.is-ground .lift--ground{opacity:1;translate:0 calc(var(--fh,9px) * -0.9);filter:drop-shadow(0 calc(var(--fh,9px) * 1.4) calc(var(--fh,9px) * 1.2) rgba(0,0,0,.55))}
+.home.is-ground .lift--ground{opacity:1}
+.home.is-terra .lift--terra,.home.is-luna .lift--luna{opacity:1;translate:0 calc(var(--fh,9px) * -0.9);filter:drop-shadow(0 calc(var(--fh,9px) * 1.4) calc(var(--fh,9px) * 1.2) rgba(0,0,0,.55))}
 .home.is-terra .lift-front{opacity:1}
 .home__hits{position:absolute;inset:0;width:100%;height:100%}
 .home__hits polygon{fill:transparent;pointer-events:all;cursor:pointer}
@@ -191,9 +192,10 @@ body:has(dialog[open]){overflow:hidden}
 .hlabel[data-house="luna"]{flex-direction:column-reverse;transform:translate(-50%,-4px)}
 .hlabel[data-house="luna"] .hlabel__stem{--stem:40px}
 .hlabel__dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(14,18,24,.6)}
-.home.is-terra .hlabel[data-house="terra"],.home.is-luna .hlabel[data-house="luna"],.home.is-ground .hlabel[data-house="luna"]{translate:0 calc(var(--fh,9px) * -0.9)}
-.home.is-terra .hlabel[data-house="terra"] .hlabel__name,.home.is-luna .hlabel[data-house="luna"] .hlabel__name,.home.is-ground .hlabel[data-house="luna"] .hlabel__name,.hlabel:focus-visible .hlabel__name{background:var(--amber);color:var(--bg)}
-.home.is-terra .hlabel[data-house="terra"] .hlabel__meta,.home.is-luna .hlabel[data-house="luna"] .hlabel__meta,.home.is-ground .hlabel[data-house="luna"] .hlabel__meta{display:block}
+.home.is-ground .hlabel[data-house="luna"]{opacity:0;pointer-events:none}
+.home.is-terra .hlabel[data-house="terra"],.home.is-luna .hlabel[data-house="luna"]{translate:0 calc(var(--fh,9px) * -0.9)}
+.home.is-terra .hlabel[data-house="terra"] .hlabel__name,.home.is-luna .hlabel[data-house="luna"] .hlabel__name,.hlabel:focus-visible .hlabel__name{background:var(--amber);color:var(--bg)}
+.home.is-terra .hlabel[data-house="terra"] .hlabel__meta,.home.is-luna .hlabel[data-house="luna"] .hlabel__meta{display:block}
 .home.is-terra .hlabel[data-house="luna"],.home.is-luna .hlabel[data-house="terra"],.home.is-ground .hlabel[data-house="terra"]{opacity:.55}
 @media (prefers-reduced-motion:reduce){.lift,.hlabel{transition:opacity .15s ease}.home.is-terra .lift--terra,.home.is-luna .lift--luna,.home.is-ground .lift--ground,.home.is-ground .hlabel,.home.is-terra .hlabel,.home.is-luna .hlabel{translate:none}}
 .home__text{position:absolute;left:var(--pad);bottom:64px;max-width:640px;z-index:2}

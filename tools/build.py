@@ -184,8 +184,8 @@ POLYS = json.load(open(os.path.join(SRC, "assets/img/lift_polys.json"), encoding
 LIFT_TAGS = {
     "terra": [(985, 668, {"en": "Bedrooms", "sr": "Spavaće sobe"}), (1205, 660, {"en": "Courtyard", "sr": "Dvorište"}),
               (1090, 742, {"en": "Living room", "sr": "Dnevna soba"}), (1405, 722, {"en": "Kitchen", "sr": "Kuhinja"})],
-    "ground": [(1215, 812, {"en": "Living room", "sr": "Dnevna soba"}), (1420, 896, {"en": "Kitchen and spiral stair", "sr": "Kuhinja i spiralne stepenice"}),
-               (1100, 962, {"en": "Covered terrace", "sr": "Natkrivena terasa"}, "l")],
+    "ground": [(1292, 893, {"en": "Living room", "sr": "Dnevna soba"}), (1478, 962, {"en": "Kitchen and spiral stair", "sr": "Kuhinja i spiralne stepenice"}),
+               (1335, 1000, {"en": "Dining", "sr": "Trpezarija"}, "l"), (1262, 1078, {"en": "Pool terrace", "sr": "Terasa uz bazen"}, "l")],
     "luna": [(1150, 812, {"en": "Three bedrooms upstairs", "sr": "Tri spavaće sobe na spratu"}), (1478, 868, {"en": "Baths and closet", "sr": "Kupatila i garderober"})],
 }
 
