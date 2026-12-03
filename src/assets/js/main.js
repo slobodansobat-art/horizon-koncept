@@ -170,7 +170,8 @@
       const r = stage.getBoundingClientRect(); const W = r.width, H = r.height, AR = 1920 / 1084;
       const fw = Math.max(W, H * AR), fh = Math.max(H, W / AR);
       const cs = getComputedStyle(frame); const ox = parseFloat(cs.getPropertyValue("--ox")) || 0.5, oy = parseFloat(cs.getPropertyValue("--oy")) || 0.5;
-      Object.assign(frame.style, { width: fw + "px", height: fh + "px", left: (W - fw) * ox + "px", top: (H - fh) * oy + "px" });
+      const up = parseFloat(cs.getPropertyValue("--up")) || 0; // pomeranje slike naviše (deo visine), da kuće budu bliže sredini ekrana
+      Object.assign(frame.style, { width: fw + "px", height: fh + "px", left: (W - fw) * ox + "px", top: (H - fh) * oy - fh * up + "px" });
       stage.style.setProperty("--fh", fh / 100 + "px");
     }
     fitFrame();
