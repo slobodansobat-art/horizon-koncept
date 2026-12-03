@@ -178,7 +178,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(fitFrame).observe(stage); else addEventListener("resize", fitFrame);
     // kuća se podiže i skida krov: miš (prelaz), tastatura (fokus na natpis), dodir (prvi dodir podiže, drugi otvara)
     let lifted = null;
-    const lift = (h) => { if (lifted === h) return; lifted = h; home.classList.toggle("is-terra", h === "terra"); home.classList.toggle("is-luna", h === "luna"); };
+    const lift = (h) => { if (lifted === h) return; lifted = h; ["terra", "luna", "ground"].forEach((k) => home.classList.toggle("is-" + k, h === k)); };
     const targets = $$(".hlabel, [data-hit]", home);
     targets.forEach((el) => {
       const h = el.dataset.house || el.dataset.hit;
