@@ -166,17 +166,34 @@ body:has(dialog[open]){overflow:hidden}
 
 /* ---------- naslovna ---------- */
 .home{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--bg)}
-.home__stage{position:absolute;inset:0}
+.home__stage{position:absolute;inset:0;overflow:hidden;container-type:size}
+/* okvir ima odnos stranica slike (1920 x 1084) i pokriva scenu, pa slojevi kuća i natpisi stoje tačno na kućama */
+.home__frame{--ox:.5;--oy:.5;position:absolute;width:max(100cqw,177.12cqh);height:max(100cqh,56.46cqw);left:calc((100cqw - max(100cqw,177.12cqh)) * var(--ox));top:calc((100cqh - max(100cqh,56.46cqw)) * var(--oy))}
 .home__img,.home__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .home__shade{position:absolute;left:0;right:0;bottom:0;height:min(460px,60%);background:linear-gradient(180deg,rgba(14,18,24,0),rgba(14,18,24,.92));pointer-events:none}
-.home__labels{position:absolute;inset:0}
-.hlabel{position:absolute;left:62%;top:58%;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:8px}
-.hlabel[data-house="luna"]{left:73%;top:78%}
-.hlabel__name{font-family:var(--serif);font-size:26px;padding:4px 14px;background:rgba(14,18,24,.8)}
+.lift,.lift-front{position:absolute;pointer-events:none;opacity:0}
+.lift{transition:opacity .35s ease,translate .45s var(--ease),filter .45s ease}
+.home.is-terra .lift--terra,.home.is-luna .lift--luna{opacity:1;translate:0 calc(var(--fh,9px) * -0.9);filter:drop-shadow(0 calc(var(--fh,9px) * 1.4) calc(var(--fh,9px) * 1.2) rgba(0,0,0,.55))}
+.home.is-terra .lift-front{opacity:1}
+.home__hits{position:absolute;inset:0;width:100%;height:100%}
+.home__hits polygon{fill:transparent;pointer-events:all;cursor:pointer}
+.home__tags,.home__labels{position:absolute;inset:0;pointer-events:none}
+.ltag{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:13px;line-height:1.3;white-space:nowrap;background:rgba(14,18,24,.82);transform:translate(-12px,-50%);opacity:0;transition:opacity .3s ease .1s}
+.ltag__dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.home.is-terra .ltag--terra,.home.is-luna .ltag--luna{opacity:1}
+.hlabel{position:absolute;transform:translate(-50%,calc(-100% + 4px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;transition:translate .45s var(--ease)}
+.hlabel__name{display:flex;flex-direction:column;align-items:center;font-family:var(--serif);font-size:26px;line-height:1.15;padding:4px 14px;background:rgba(14,18,24,.8);transition:background-color .2s,color .2s}
+.hlabel__meta{display:none;font-family:var(--sans);font-size:13px;line-height:1.4;padding-bottom:2px}
 .hlabel__stem{width:1px;height:var(--stem,56px);background:var(--ink)}
-.hlabel[data-house="luna"] .hlabel__stem{--stem:72px}
-.hlabel__dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(14,18,24,.6);margin-bottom:-4px}
-.hlabel:hover .hlabel__name,.hlabel:focus-visible .hlabel__name{background:var(--amber);color:var(--bg)}
+/* Luna je ispred Terre: njen natpis ide ispod tačke, da ne pokriva Terru */
+.hlabel[data-house="luna"]{flex-direction:column-reverse;transform:translate(-50%,-4px)}
+.hlabel[data-house="luna"] .hlabel__stem{--stem:40px}
+.hlabel__dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(14,18,24,.6)}
+.home.is-terra .hlabel[data-house="terra"],.home.is-luna .hlabel[data-house="luna"]{translate:0 calc(var(--fh,9px) * -0.9)}
+.home.is-terra .hlabel[data-house="terra"] .hlabel__name,.home.is-luna .hlabel[data-house="luna"] .hlabel__name,.hlabel:focus-visible .hlabel__name{background:var(--amber);color:var(--bg)}
+.home.is-terra .hlabel[data-house="terra"] .hlabel__meta,.home.is-luna .hlabel[data-house="luna"] .hlabel__meta{display:block}
+.home.is-terra .hlabel[data-house="luna"],.home.is-luna .hlabel[data-house="terra"]{opacity:.55}
+@media (prefers-reduced-motion:reduce){.lift,.hlabel{transition:opacity .15s ease}.home.is-terra .lift--terra,.home.is-luna .lift--luna,.home.is-terra .hlabel,.home.is-luna .hlabel{translate:none}}
 .home__text{position:absolute;left:var(--pad);bottom:64px;max-width:640px;z-index:2}
 .home__text h1{font-family:var(--serif);font-size:clamp(56px,6.2vw,88px);line-height:.98}
 .home__lead{margin-top:20px;font-size:18px;line-height:1.6;max-width:500px}
@@ -192,9 +209,10 @@ body:has(dialog[open]){overflow:hidden}
   .home{height:auto;min-height:100svh;display:flex;flex-direction:column;overflow:visible}
   .home__stage{position:relative;flex:1 1 auto;min-height:260px;overflow:hidden}
   .home__shade{height:120px;background:linear-gradient(180deg,rgba(20,26,34,0),var(--bg))}
-  .home__img img{object-position:70% 40%}
+  .home__frame{--ox:.7;--oy:.4}
   .hlabel{gap:4px}
-  .hlabel__name{font-size:18px;min-height:44px;min-width:64px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:var(--dark)}
+  .hlabel__name{font-size:18px;min-height:44px;min-width:64px;justify-content:center;padding:0 12px;background:var(--dark)}
+  .ltag{display:none}
   .hlabel__stem,.hlabel[data-house="luna"] .hlabel__stem{--stem:22px}
   .home__text{position:relative;left:auto;bottom:auto;padding:4px 20px 0;max-width:none}
   .home__text h1{font-size:40px;line-height:1.05}
@@ -206,56 +224,6 @@ body:has(dialog[open]){overflow:hidden}
   .hlist__name{font-family:var(--serif);font-size:30px}
   .hlist__meta{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--soft)}
   .home__note{position:relative;right:auto;bottom:auto;padding:12px 20px calc(14px + var(--safe-b))}
-}
-
-/* ---------- otvorena kuća (naslovna) ---------- */
-.ov{position:absolute;inset:0;z-index:10;background:var(--bg);animation:fade .15s ease-out}
-@keyframes fade{from{opacity:0}}
-.ov__stage{position:absolute;inset:0;overflow:hidden}
-.ov__img{position:absolute}
-.ov__img img{width:100%;height:100%;object-fit:fill}
-.ov__zones{position:absolute;pointer-events:none}
-.ov__zones a{pointer-events:auto}
-.zone__bg{fill:none;stroke:rgba(14,18,24,.8);stroke-width:6;vector-effect:non-scaling-stroke}
-.zone{stroke-width:2;stroke-dasharray:7 6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill-opacity .15s}
-.zone--up{fill:rgba(233,184,114,.1);stroke:var(--amber)}
-.zone--ground{fill:rgba(143,175,194,.1);stroke:var(--glass)}
-a:hover>.zone{fill-opacity:3}
-.ov__tags{position:absolute;inset:0;pointer-events:none}
-.tag{position:absolute;display:flex;align-items:center;gap:10px;min-height:36px;padding:8px 12px;font-size:14px;line-height:1.3;background:rgba(14,18,24,.8);white-space:nowrap;transform:translate(-16px,-18px)}
-.tag--btn{pointer-events:auto;min-height:44px;transform:translate(-16px,-22px);color:var(--ink)}
-.tag--btn:hover{color:var(--amber)}
-.tag__dot{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:0 0 7px}
-.tag--glass .tag__dot{background:var(--glass)}
-.ov::before{content:"";position:absolute;inset:0 0 auto;height:200px;background:linear-gradient(180deg,rgba(14,18,24,.88),rgba(14,18,24,0));z-index:1;pointer-events:none}
-.ov--left::after,.ov--right::after{content:"";position:absolute;top:0;bottom:0;width:48%;pointer-events:none}
-.ov--left::after{left:0;background:linear-gradient(90deg,rgba(14,18,24,.92),rgba(14,18,24,.55) 45%,rgba(14,18,24,0))}
-.ov--right::after{right:0;background:linear-gradient(270deg,rgba(14,18,24,.92),rgba(14,18,24,.55) 45%,rgba(14,18,24,0))}
-.ov__panel{position:absolute;bottom:48px;width:460px;padding:24px 32px 32px;background:rgba(14,18,24,.86);z-index:3;box-sizing:content-box}
-.ov--left .ov__panel{left:40px}
-.ov--right .ov__panel{right:40px}
-.ov__close{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--soft)}
-.ov__close:hover{color:var(--amber)}
-.ov__h{font-family:var(--serif);font-size:96px;line-height:.95;margin-top:8px}
-.ov__text{margin-top:16px;font-size:17px;line-height:1.55;color:var(--soft)}
-.ov__meta{margin-top:16px;font-size:15px;color:var(--soft)}
-.ov__panel .floor{margin-top:24px}
-.ov__panel .btns{margin-top:28px}
-@media (max-height:800px) and (min-width:700px){
-  .ov__panel{width:380px;padding:16px 24px 24px;bottom:32px}
-  .ov__h{font-size:64px}
-  .ov__text{font-size:16px;margin-top:10px}
-  .ov__panel .floor{margin-top:16px}.ov__panel .btns{margin-top:18px}
-}
-/* tablet i uređaji bez miša: donji panel */
-@media (hover:none) and (min-width:700px),(pointer:coarse) and (min-width:700px){
-  .ov--left::after,.ov--right::after{display:none}
-  .ov__panel{left:0!important;right:0!important;bottom:0;width:auto;box-sizing:border-box;padding:24px 40px calc(32px + var(--safe-b));background:rgba(14,18,24,.92);display:grid;grid-template-columns:1fr auto;gap:8px 40px;align-items:end}
-  .ov__panel>*{grid-column:1}
-  .ov__panel .btns,.ov__panel .floor{grid-column:2;margin:0}
-  .ov__panel .floor{grid-row:1}
-  .ov__h{font-size:64px}
-  .ov__text{margin-top:6px;font-size:16px}
 }
 
 /* ---------- stranica kuće ---------- */
@@ -524,7 +492,6 @@ html:has(.p-tour){scroll-snap-type:y mandatory}
   html:not(.motion-on) .tend__img,html:not(.motion-on) .tend__k,html:not(.motion-on) .tend__h,html:not(.motion-on) .tend__links{display:none}
   html:not(.motion-on) .tend__in{padding:0}
   html:not(.motion-on) .tend .btns{justify-content:flex-start}
-  .ov{animation:none}
 }
 @media (prefers-reduced-motion:reduce) and (max-width:899px){
   html:not(.motion-on) .tour{display:block;padding-top:24px}

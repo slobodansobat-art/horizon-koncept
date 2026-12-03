@@ -178,34 +178,27 @@ def floor_toggle(lang, cur, cls="floor"):
         return f'<button type="button" class="sel" aria-pressed="{"true" if on else "false"}" data-floor="{code}">{ICON["check"]}{label}</button>'
     return f'<div class="{cls}" role="group" aria-label="{t(lang, "choose_floor")}">{b("ground", t(lang, "ground"))}{b("up", t(lang, "upper"))}</div>'
 
-def open_view(lang, key, house, img, alt, box, tags, title, text, meta, side, extra="", zones=""):
-    h = HOUSES[house]
-    return f'''<section class="ov ov--{side}" data-view="{key}" data-box="{box}" aria-labelledby="ov-{key}-h" hidden>
-<div class="ov__stage" data-stage>{pic(img, alt, sizes="100vw", cls="ov__img")}{zones}<div class="ov__tags">{tags}</div></div>
-<div class="ov__panel">
-<button type="button" class="ov__close" data-close-view aria-label="{t(lang, "close_aria")}">{ICON["close"]}<span>{t(lang, "close")}</span></button>
-<h2 class="ov__h" id="ov-{key}-h">{title}</h2>
-<p class="ov__text">{text}</p>
-<p class="ov__meta">{meta}</p>
-{extra}
-<div class="btns"><a class="btn btn--primary" href="{url(lang, "/" + house + "/tour/")}">{t(lang, "enter")}</a><a class="btn btn--ghost" href="{url(lang, "/" + house + "/")}">{t(lang, "details")}</a></div>
-</div>
-</section>'''
+LAYERS = json.load(open(os.path.join(SRC, "assets/img/lift_layers.json"), encoding="utf-8"))
+POLYS = json.load(open(os.path.join(SRC, "assets/img/lift_polys.json"), encoding="utf-8"))
+# kratki natpisi soba koji se pojave kad se kuća podigne (tačke u slici 1920 x 1084)
+LIFT_TAGS = {
+    "terra": [(985, 668, {"en": "Bedrooms", "sr": "Spavaće sobe"}), (1205, 660, {"en": "Courtyard", "sr": "Dvorište"}),
+              (1090, 742, {"en": "Living room", "sr": "Dnevna soba"}), (1405, 722, {"en": "Kitchen", "sr": "Kuhinja"})],
+    "luna": [(1150, 812, {"en": "Three bedrooms upstairs", "sr": "Tri spavaće sobe na spratu"}), (1478, 868, {"en": "Baths and closet", "sr": "Kupatila i garderober"})],
+}
 
 def home(lang):
-    T, L = HOUSES["terra"], HOUSES["luna"]
+    def pos(d):
+        return f'left:{d["left"]:.3f}%;top:{d["top"]:.3f}%;width:{d["width"]:.3f}%;height:{d["height"]:.3f}%'
+    layers = (f'<img class="lift lift--terra" src="/assets/img/lift_terra_open.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["terra_open"])}" decoding="async">'
+              f'<img class="lift-front" src="/assets/img/lift_luna_front.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["luna_front"])}" decoding="async">'
+              f'<img class="lift lift--luna" src="/assets/img/lift_luna_open.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["luna_open"])}" decoding="async">')
+    hits = "".join(f'<a href="{url(lang, "/" + h + "/")}" data-hit="{h}" tabindex="-1" aria-hidden="true"><polygon points="{" ".join(f"{x},{y}" for x, y in POLYS[h])}"/></a>' for h in ORDER)
+    hit_svg = f'<svg class="home__hits" viewBox="0 0 1920 1084" preserveAspectRatio="none" aria-hidden="true">{hits}</svg>'
+    tags = "".join(f'<span class="ltag ltag--{h}" style="left:{x / 19.2:.3f}%;top:{y / 10.84:.3f}%" aria-hidden="true"><span class="ltag__dot"></span>{esc(lbl[lang])}</span>' for h in ORDER for x, y, lbl in LIFT_TAGS[h])
     labels = "".join(
-        f'<a class="hlabel" href="{url(lang, "/" + h + "/")}" data-house="{h}" data-pt="{HERO_PTS[h][0]},{HERO_PTS[h][1]}" aria-label="{esc(t(lang, "open_in_picture", h=HOUSES[h]["name"]))}"><span class="hlabel__name">{HOUSES[h]["name"]}</span><span class="hlabel__stem" aria-hidden="true"></span><span class="hlabel__dot" aria-hidden="true"></span></a>'
+        f'<a class="hlabel" href="{url(lang, "/" + h + "/")}" data-house="{h}" style="left:{HERO_PTS[h][0] * 100:.2f}%;top:{HERO_PTS[h][1] * 100:.2f}%"><span class="hlabel__name">{HOUSES[h]["name"]}<span class="hlabel__meta">{HOUSES[h]["meta_short"][lang]}</span></span><span class="hlabel__stem" aria-hidden="true"></span><span class="hlabel__dot" aria-hidden="true"></span></a>'
         for h in ORDER)
-    zones = f'''<svg class="ov__zones" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-<a href="#" data-goto="luna-up" tabindex="-1"><polygon class="zone__bg" points="388,310 575,128 1118,255 1005,580 400,410"/><polygon class="zone zone--up" points="388,310 575,128 1118,255 1005,580 400,410"/></a>
-<a href="#" data-goto="luna-ground" tabindex="-1"><polygon class="zone__bg" points="410,435 1015,600 900,875 300,640"/><polygon class="zone zone--ground" points="410,435 1015,600 900,875 300,640"/></a></svg>'''
-    zone_tags = (f'<button type="button" class="tag tag--btn" data-x="680" data-y="230" data-goto="luna-up"><span class="tag__dot" aria-hidden="true"></span>{"Upper floor · 3 bedrooms" if lang == "en" else "Sprat · 3 spavaće sobe"}</button>'
-                 f'<button type="button" class="tag tag--btn tag--glass" data-x="470" data-y="716" data-goto="luna-ground"><span class="tag__dot" aria-hidden="true"></span>{"Ground floor · living room and pool" if lang == "en" else "Prizemlje · dnevna soba i bazen"}</button>')
-    views = (open_view(lang, "terra", "terra", T["cutaway"], T["cutaway_alt"][lang], "300,90,1220,800", tags_html(T["tags"], lang), "Terra", T["panel_text"][lang], T["meta"][lang], "left")
-             + open_view(lang, "luna", "luna", L["hero"], L["zones_alt"][lang], "300,128,1118,875", zone_tags, "Luna", L["panel_text"][lang], L["meta"][lang], "right", floor_toggle(lang, None), zones)
-             + open_view(lang, "luna-up", "luna", L["cutaway_up"], L["cutaway_up_alt"][lang], "460,160,1180,570", tags_html(L["tags_up"], lang), "Luna", L["panel_up"][lang], ("Upper floor · 180 m²" if lang == "en" else "Sprat · 180 m²"), "right", floor_toggle(lang, "up"))
-             + open_view(lang, "luna-ground", "luna", L["cutaway"], L["cutaway_alt"][lang], "300,140,1160,880", tags_html(L["tags_ground"], lang), "Luna", L["panel_ground"][lang], ("Ground floor · 180 m²" if lang == "en" else "Prizemlje · 180 m²"), "right", floor_toggle(lang, "ground")))
     houses_list = "".join(f'<a class="hlist__a" href="{url(lang, "/" + h + "/")}"><span class="hlist__name">{HOUSES[h]["name"]}</span><span class="hlist__meta">{HOUSES[h]["meta_short"][lang]} {ICON["chev_r"]}</span></a>' for h in ORDER)
     body = f'''{header(lang, "/", None, True)}
 <div class="loader" data-loader><p class="loader__logo" aria-hidden="true">Horizon</p><p class="loader__sub" aria-hidden="true">Terra · Luna</p>
@@ -213,21 +206,25 @@ def home(lang):
 <div class="loader__bar" role="progressbar" aria-label="{t(lang, "loading")}"><span></span></div></div>
 <main id="content" tabindex="-1" class="home" data-home>
 <div class="home__stage" data-home-stage>
-{pic("hero", "Horizon Quarter at blue hour: Terra and Luna on separate plots at the edge of the ridge, the lit valley below" if lang == "en" else "Horizon Quarter u plavi sat: Terra i Luna na odvojenim placevima na ivici grebena, osvetljena dolina ispod", sizes="100vw", cls="home__img", lazy=False, priority=True)}
-<div class="home__shade" aria-hidden="true"></div>
+<div class="home__frame">
+{pic("hero", "Horizon Quarter at blue hour: Terra and Luna on separate plots at the edge of the ridge, the lit valley below" if lang == "en" else "Horizon Quarter u plavi sat: Terra i Luna na odvojenim placevima na ivici grebena, osvetljena dolina ispod", sizes="(max-width: 699px) 930px, 100vw", cls="home__img", lazy=False, priority=True)}
+{layers}
+{hit_svg}
+<div class="home__tags">{tags}</div>
 <div class="home__labels">{labels}</div>
+</div>
+<div class="home__shade" aria-hidden="true"></div>
 </div>
 <section class="home__text" aria-labelledby="home-h">
 <h1 id="home-h">{t(lang, "home_h1")}</h1>
 <p class="lead home__lead">{t(lang, "home_lead")}</p>
 <p class="lead home__lead-s">{t(lang, "home_lead_short")}</p>
-<div class="btns home__btns">{"".join(f'<a class="btn btn--ghost" href="{url(lang, "/" + h + "/")}" data-open-house="{h}">{t(lang, "explore", h=HOUSES[h]["name"])}</a>' for h in ORDER)}</div>
+<div class="btns home__btns">{"".join(f'<a class="btn btn--ghost" href="{url(lang, "/" + h + "/")}">{t(lang, "explore", h=HOUSES[h]["name"])}</a>' for h in ORDER)}</div>
 <p class="home__hint home__hint--pointer">{t(lang, "hint_pointer")}</p>
 <p class="home__hint home__hint--touch">{t(lang, "hint_touch")}</p>
 </section>
 <nav class="hlist" aria-label="{t(lang, "houses")}">{houses_list}</nav>
 <p class="note home__note">{t(lang, "concept")}</p>
-{views}
 </main>'''
     title = "Horizon — Terra and Luna, two houses above the valley" if lang == "en" else "Horizon — Terra i Luna, dve kuće iznad doline"
     desc = ("Explore Terra and Luna, the last two concrete-and-glass houses on the ridge of Horizon Quarter: walk through, see the plans and book a private viewing."
@@ -488,6 +485,8 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(DIST, "assets"))
     os.remove(os.path.join(DIST, "assets/img/images.json"))
+    for f in ("lift_layers.json", "lift_polys.json"):
+        os.remove(os.path.join(DIST, "assets/img", f))
     for f in os.listdir(os.path.join(DIST, "assets/plans")):
         if f.endswith(".json"):
             os.remove(os.path.join(DIST, "assets/plans", f))

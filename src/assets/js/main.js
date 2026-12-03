@@ -164,121 +164,46 @@
     setTimeout(() => { if (!done && loader) { const s = $("[data-slow]", loader); if (s) s.hidden = false; } }, 8000);
     setTimeout(finish, 20000);
 
-    // natpisi kuća: sidro u izvornoj slici -> tačka na ekranu
-    function placeLabels() {
-      const r = stage.getBoundingClientRect();
-      const W = r.width, H = r.height, iw = 1920, ih = 1084;
-      const s = Math.max(W / iw, H / ih);
-      const pos = getComputedStyle(heroImg).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
-      const ox = isNaN(pos[0]) ? 0.5 : pos[0], oy = isNaN(pos[1]) ? 0.5 : pos[1];
-      $$(".hlabel", home).forEach((a) => {
-        const [fx, fy] = a.dataset.pt.split(",").map(Number);
-        const x = fx * iw * s + (W - iw * s) * ox, y = fy * ih * s + (H - ih * s) * oy;
-        a.style.left = x + "px"; a.style.top = y + 4 + "px";
+    // okvir slike pokriva scenu (isto kao object-fit: cover), da slojevi i natpisi stoje na kućama
+    const frame = $(".home__frame", home);
+    function fitFrame() {
+      const r = stage.getBoundingClientRect(); const W = r.width, H = r.height, AR = 1920 / 1084;
+      const fw = Math.max(W, H * AR), fh = Math.max(H, W / AR);
+      const cs = getComputedStyle(frame); const ox = parseFloat(cs.getPropertyValue("--ox")) || 0.5, oy = parseFloat(cs.getPropertyValue("--oy")) || 0.5;
+      Object.assign(frame.style, { width: fw + "px", height: fh + "px", left: (W - fw) * ox + "px", top: (H - fh) * oy + "px" });
+      stage.style.setProperty("--fh", fh / 100 + "px");
+    }
+    fitFrame();
+    if ("ResizeObserver" in window) new ResizeObserver(fitFrame).observe(stage); else addEventListener("resize", fitFrame);
+    // kuća se podiže i skida krov: miš (prelaz), tastatura (fokus na natpis), dodir (prvi dodir podiže, drugi otvara)
+    let lifted = null;
+    const lift = (h) => { if (lifted === h) return; lifted = h; home.classList.toggle("is-terra", h === "terra"); home.classList.toggle("is-luna", h === "luna"); };
+    const targets = $$(".hlabel, [data-hit]", home);
+    targets.forEach((el) => {
+      const h = el.dataset.house || el.dataset.hit;
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") lift(h); });
+      el.addEventListener("pointerleave", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const to = e.relatedTarget;
+        if (to && to.closest && (to.closest(`[data-hit="${h}"]`) || to.closest(`.hlabel[data-house="${h}"]`))) return;
+        lift(null);
       });
-    }
-    placeLabels();
-    addEventListener("resize", placeLabels);
-    if (document.fonts) document.fonts.ready.then(placeLabels);
-
-    // otvaranje kuće
-    const views = Object.fromEntries($$("[data-view]", home).map((v) => [v.dataset.view, v]));
-    let current = null, returnTo = null, hoverT = null, suppress = false, lastPt = [-1, -1];
-    addEventListener("pointermove", (e) => { lastPt = [e.clientX, e.clientY]; }, { passive: true });
-    function layout(view) {
-      const st = $("[data-stage]", view), pnl = $(".ov__panel", view);
-      const R = st.getBoundingClientRect(), P = pnl.getBoundingClientRect();
-      const W = R.width, H = R.height;
-      const img = $(".ov__img img", view); const pic = $(".ov__img", view);
-      const nw = img.naturalWidth || 2400, nh = img.naturalHeight || 1355;
-      const BW = 1600, BH = BW * nh / nw;
-      const [x0, y0, x1, y1] = view.dataset.box.split(",").map(Number);
-      const bw = x1 - x0, bh = y1 - y0, m = 32;
-      const bottomPanel = P.width > W * 0.8;
-      let fx0 = m, fx1 = W - m, fy0 = 96, fy1 = H - m;
-      if (bottomPanel) fy1 = P.top - R.top - 16;
-      else if (view.classList.contains("ov--left")) fx0 = P.right - R.left + m;
-      else fx1 = P.left - R.left - m;
-      const fw = fx1 - fx0, fh = fy1 - fy0;
-      let s = Math.max(W / BW, H / BH);
-      s = Math.min(s, fw / bw, bottomPanel ? fh / bh : Infinity);
-      let dx = fx0 + (fw - bw * s) / 2 - x0 * s;
-      let dy = bottomPanel ? fy0 + (fh - bh * s) / 2 - y0 * s : (H - BH * s) / 2;
-      // ne otkrivati pozadinu bez potrebe
-      const iw = BW * s, ih = BH * s;
-      Object.assign(pic.style, { left: dx + "px", top: dy + "px", width: iw + "px", height: ih + "px" });
-      const z = $(".ov__zones", view);
-      if (z) Object.assign(z.style, { left: dx + "px", top: dy + "px", width: iw + "px", height: ih + "px" });
-      const f = 120, L = dx > 0, Rr = dx + iw < W, T = dy > 0, B = dy + ih < H;
-      if (L || Rr || T || B) {
-        const h = `linear-gradient(90deg, ${L ? "transparent 0, #000 " + f + "px" : "#000 0"}, ${Rr ? "#000 calc(100% - " + f + "px), transparent 100%" : "#000 100%"})`;
-        const v = `linear-gradient(180deg, ${T ? "transparent 0, #000 " + f + "px" : "#000 0"}, ${B ? "#000 calc(100% - " + f + "px), transparent 100%" : "#000 100%"})`;
-        pic.style.setProperty("-webkit-mask-image", h + "," + v); pic.style.maskImage = h + "," + v;
-        pic.style.setProperty("-webkit-mask-composite", "source-in"); pic.style.maskComposite = "intersect";
-      } else { pic.style.maskImage = ""; pic.style.setProperty("-webkit-mask-image", ""); }
-      const placed = [];
-      $$(".tag", view).forEach((t) => {
-        t.style.left = (+t.dataset.x * s + dx) + "px"; t.style.top = (+t.dataset.y * s + dy) + "px";
-        t.classList.remove("tag--flip");
-        const tr = t.getBoundingClientRect();
-        if (tr.right > P.left && tr.left < P.right && tr.bottom > P.top && tr.top < P.bottom) {
-          t.style.transform = "translate(calc(-100% + 16px), -18px)";
-        } else t.style.transform = "";
-        // natpisi se ne preklapaju: pomeri naniže dok ima sudara
-        for (let k = 0; k < 4; k++) {
-          const a = t.getBoundingClientRect();
-          const hit = placed.find((b) => a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 4 && a.bottom > b.top - 4);
-          if (!hit) break;
-          t.style.top = parseFloat(t.style.top) + (hit.bottom - a.top) + 6 + "px";
-        }
-        placed.push(t.getBoundingClientRect());
+      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) lift(h); });
+      el.addEventListener("blur", () => lift(null));
+      el.addEventListener("click", (e) => {
+        // dodir: prvi dodir samo podiže kuću
+        if (e.pointerType && e.pointerType !== "mouse" && lifted !== h) { e.preventDefault(); lift(h); }
       });
-    }
-    function openView(key, how, from) {
-      const v = views[key]; if (!v) return;
-      if (current && current !== v) current.hidden = true;
-      current = v; v.hidden = false;
-      if (from) returnTo = from;
-      const img = $(".ov__img img", v);
-      layout(v);
-      if (!img.complete) img.addEventListener("load", () => layout(v), { once: true });
-      history.replaceState(null, "", "#open-" + key);
-      if (how === "key") { const h = $(".ov__h", v); h.tabIndex = -1; h.focus({ preventScroll: true }); }
-    }
-    function closeView() {
-      if (!current) return;
-      current.hidden = true; current = null;
-      // ako je miš ostao tačno na natpisu, ne otvaraj ponovo dok ga ne napusti
-      const under = document.elementFromPoint(lastPt[0], lastPt[1]);
-      suppress = !!(under && under.closest(".hlabel"));
-      history.replaceState(null, "", location.pathname + location.search);
-      if (returnTo && returnTo.focus) returnTo.focus({ preventScroll: true });
-    }
-    const canOpen = () => !phone.matches;
-    $$(".hlabel, [data-open-house]", home).forEach((a) => {
-      const key = a.dataset.house || a.dataset.openHouse;
-      a.addEventListener("click", (e) => {
-        if (!canOpen()) return;
-        e.preventDefault(); clearTimeout(hoverT);
-        openView(key, e.detail === 0 ? "key" : "click", a);
-      });
-      if (a.classList.contains("hlabel")) {
-        a.addEventListener("mouseenter", () => { if (!fine.matches || !canOpen() || suppress) return; hoverT = setTimeout(() => openView(key, "hover", a), 200); });
-        a.addEventListener("mouseleave", () => { clearTimeout(hoverT); suppress = false; });
-      }
     });
-    home.addEventListener("click", (e) => {
-      const g = e.target.closest("[data-goto]");
-      if (g) { e.preventDefault(); openView(g.dataset.goto, e.detail === 0 ? "key" : "click"); return; }
-      const fl = e.target.closest("[data-floor]");
-      if (fl && current) { openView(fl.dataset.floor === "up" ? "luna-up" : "luna-ground", e.detail === 0 ? "key" : "click"); const b = $(`[data-floor="${fl.dataset.floor}"]`, current); b && b.focus({ preventScroll: true }); return; }
-      if (e.target.closest("[data-close-view]")) { closeView(); return; }
-      if (current && e.target.closest("[data-stage]") && !e.target.closest(".tag,.ov__zones a")) closeView();
-    });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && current && !document.querySelector("dialog[open]")) closeView(); });
-    addEventListener("resize", () => { if (current) { if (!canOpen()) closeView(); else layout(current); } });
-    const m = location.hash.match(/^#open-(terra|luna|luna-up|luna-ground)$/);
-    if (m && canOpen()) openView(m[1], "load");
+    let lastPointer = "mouse";
+    addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, { passive: true, capture: true });
+    // stari pregledači bez e.pointerType na click: koristi poslednji pointerdown
+    targets.forEach((el) => el.addEventListener("click", (e) => {
+      if (e.pointerType === undefined && lastPointer !== "mouse" && lifted !== (el.dataset.house || el.dataset.hit)) { e.preventDefault(); lift(el.dataset.house || el.dataset.hit); }
+    }));
+    // dodir van kuće spušta kuću
+    document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".hlabel, [data-hit]")) lift(null); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") lift(null); });
   }
 
   /* ------------------------------------------------ stranica kuće */
