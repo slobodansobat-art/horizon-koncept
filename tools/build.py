@@ -26,7 +26,7 @@ def url(lang, path):
 # ------------------------------------------------------------------ slike
 def srcset(key, fmt):
     m = IMG[key]
-    return ", ".join(f"/assets/img/{key}-{w}.{fmt} {w}w" for w in m["widths"])
+    return ", ".join(f"/assets/img/{key}-{w}.{fmt}?v={VER} {w}w" for w in m["widths"])
 
 def pic(key, alt, sizes="100vw", cls="", lazy=True, priority=False, attrs="", sources=()):
     """<picture> sa AVIF i WebP; sources: dodatni (media, key) za drugačiji kadar na telefonu"""
@@ -38,7 +38,7 @@ def pic(key, alt, sizes="100vw", cls="", lazy=True, priority=False, attrs="", so
     load = 'loading="lazy" decoding="async"' if lazy else ('fetchpriority="high" decoding="async"' if priority else 'decoding="async"')
     return (f'<picture class="{cls}" {attrs}>{extra}<source type="image/avif" srcset="{srcset(key, "avif")}" sizes="{sizes}">'
             f'<source type="image/webp" srcset="{srcset(key, "webp")}" sizes="{sizes}">'
-            f'<img src="/assets/img/{key}-{mid}.webp" width="{m["w"]}" height="{m["h"]}" alt="{esc(alt)}" {load}></picture>')
+            f'<img src="/assets/img/{key}-{mid}.webp?v={VER}" width="{m["w"]}" height="{m["h"]}" alt="{esc(alt)}" {load}></picture>')
 
 # ------------------------------------------------------------------ ikone
 ICON = {
