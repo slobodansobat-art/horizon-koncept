@@ -180,7 +180,7 @@ def floor_toggle(lang, cur, cls="floor"):
 
 LAYERS = json.load(open(os.path.join(SRC, "assets/img/lift_layers.json"), encoding="utf-8"))
 POLYS = json.load(open(os.path.join(SRC, "assets/img/lift_polys.json"), encoding="utf-8"))
-# kratki natpisi soba koji se pojave kad se kuća podigne (tačke u slici 1920 x 1084)
+# kratki natpisi soba koji se pojave kad se kuća podigne (tačke u slici 1920 x 1440)
 LIFT_TAGS = {
     "terra": [(985, 668, {"en": "Bedrooms", "sr": "Spavaće sobe"}), (1205, 660, {"en": "Courtyard", "sr": "Dvorište"}),
               (1090, 742, {"en": "Living room", "sr": "Dnevna soba"}), (1405, 722, {"en": "Kitchen", "sr": "Kuhinja"})],
@@ -197,8 +197,8 @@ def home(lang):
               f'<img class="lift lift--luna" src="/assets/img/lift_luna_open.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["luna_open"])}" decoding="async">'
               f'<img class="lift lift--ground" src="/assets/img/lift_luna_ground.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["luna_ground"])}" decoding="async">')
     hits = "".join(f'<a href="{url(lang, "/" + ("luna" if h == "pool" else h) + "/")}" data-hit="{"ground" if h == "pool" else h}" tabindex="-1" aria-hidden="true"><polygon points="{" ".join(f"{x},{y}" for x, y in POLYS[h])}"/></a>' for h in ("terra", "luna", "pool"))
-    hit_svg = f'<svg class="home__hits" viewBox="0 0 1920 1084" preserveAspectRatio="none" aria-hidden="true">{hits}</svg>'
-    tags = "".join(f'<span class="ltag ltag--{h}{" ltag--l" if len(tg) > 3 else ""}" style="left:{tg[0] / 19.2:.3f}%;top:{tg[1] / 10.84:.3f}%" aria-hidden="true"><span class="ltag__dot"></span>{esc(tg[2][lang])}</span>' for h in ("terra", "luna", "ground") for tg in LIFT_TAGS[h])
+    hit_svg = f'<svg class="home__hits" viewBox="0 0 1920 1440" preserveAspectRatio="none" aria-hidden="true">{hits}</svg>'
+    tags = "".join(f'<span class="ltag ltag--{h}{" ltag--l" if len(tg) > 3 else ""}" style="left:{tg[0] / 19.2:.3f}%;top:{tg[1] / 14.40:.3f}%" aria-hidden="true"><span class="ltag__dot"></span>{esc(tg[2][lang])}</span>' for h in ("terra", "luna", "ground") for tg in LIFT_TAGS[h])
     labels = "".join(
         f'<a class="hlabel" href="{url(lang, "/" + h + "/")}" data-house="{h}" style="left:{HERO_PTS[h][0] * 100:.2f}%;top:{HERO_PTS[h][1] * 100:.2f}%"><span class="hlabel__name">{HOUSES[h]["name"]}<span class="hlabel__meta">{HOUSES[h]["meta_short"][lang]}</span></span><span class="hlabel__stem" aria-hidden="true"></span><span class="hlabel__dot" aria-hidden="true"></span></a>'
         for h in ORDER)

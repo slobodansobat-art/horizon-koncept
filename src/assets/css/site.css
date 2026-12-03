@@ -167,8 +167,8 @@ body:has(dialog[open]){overflow:hidden}
 /* ---------- naslovna ---------- */
 .home{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--bg)}
 .home__stage{position:absolute;inset:0;overflow:hidden;container-type:size}
-/* okvir ima odnos stranica slike (1920 x 1084) i pokriva scenu, pa slojevi kuća i natpisi stoje tačno na kućama */
-.home__frame{--ox:.5;--oy:.5;--up:.1;position:absolute;width:max(100cqw,177.12cqh);height:max(100cqh,56.46cqw);left:calc((100cqw - max(100cqw,177.12cqh)) * var(--ox));top:calc((100cqh - max(100cqh,56.46cqw)) * var(--oy))}
+/* okvir ima odnos stranica slike (1920 x 1440) i pokriva scenu, pa slojevi kuća i natpisi stoje tačno na kućama */
+.home__frame{--ox:.5;--oy:.5;--up:.1;position:absolute;width:max(100cqw,133.33cqh);height:max(100cqh,75cqw);left:calc((100cqw - max(100cqw,133.33cqh)) * var(--ox));top:calc((100cqh - max(100cqh,75cqw)) * var(--oy))}
 .home__img,.home__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .home__img{-webkit-mask-image:linear-gradient(180deg,#000 96%,transparent 100%);mask-image:linear-gradient(180deg,#000 96%,transparent 100%)}
 .home__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,18,24,.86) 0,rgba(14,18,24,.55) 30%,rgba(14,18,24,0) 52%);pointer-events:none}
@@ -204,7 +204,7 @@ body:has(dialog[open]){overflow:hidden}
 .home__hint{margin-top:18px;font-size:15px;color:var(--soft)}
 .home__hint--touch{display:none}
 @media (hover:none),(pointer:coarse){.home__hint--pointer{display:none}.home__hint--touch{display:block}}
-.home__note{position:absolute;right:var(--pad);bottom:32px;z-index:2}
+.home__note{position:absolute;left:var(--pad);bottom:14px;z-index:2}
 .hlist{display:none}
 @media (max-width:1100px){.home__text h1{font-size:56px}.home__text{max-width:460px}}
 @media (max-width:699px){

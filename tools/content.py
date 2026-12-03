@@ -5,8 +5,8 @@ EMAIL = "hello@horizonquarter.example"
 PHONE_HREF = "+381110000000"
 PHONE = "+381 11 000 0000"
 
-# sidra kuća u slici hero (1920 x 1084): sredina krova
-HERO_PTS = {"terra": (0.58, 0.64), "luna": (0.67, 0.80)}
+# sidra kuća u slici hero (1920 x 1440): sredina krova
+HERO_PTS = {"terra": (0.58, 0.4818), "luna": (0.67, 0.6022)}
 
 UI = {
     "en": {
