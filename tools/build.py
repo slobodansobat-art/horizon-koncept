@@ -190,6 +190,10 @@ LIFT_TAGS = {
 }
 
 def home(lang):
+    # prelet kamere ka kući (video), samo za kuće koje imaju klip
+    fly_attrs = "".join(f' data-v{h}="/assets/video/fly_{h}.mp4?v={VER}" data-i{h}="{srcset(HOUSES[h]["hero"], "avif")}"'
+                        for h in ORDER if os.path.exists(os.path.join(SRC, f"assets/video/fly_{h}.mp4")))
+    fly = f'<div class="fly" data-fly{fly_attrs} hidden aria-hidden="true"><div class="fly__box"><video muted playsinline preload="none"></video></div></div>' if fly_attrs else ""
     def pos(d):
         return f'left:{d["left"]:.3f}%;top:{d["top"]:.3f}%;width:{d["width"]:.3f}%;height:{d["height"]:.3f}%'
     layers = (f'<img class="lift lift--terra" src="/assets/img/lift_terra_open.webp?v={VER}" alt="" aria-hidden="true" style="{pos(LAYERS["terra_open"])}" decoding="async">'
@@ -204,7 +208,7 @@ def home(lang):
         for h in ORDER)
     houses_list = "".join(f'<a class="hlist__a" href="{url(lang, "/" + h + "/")}"><span class="hlist__name">{HOUSES[h]["name"]}</span><span class="hlist__meta">{HOUSES[h]["meta_short"][lang]} {ICON["chev_r"]}</span></a>' for h in ORDER)
     body = f'''{header(lang, "/", None, True)}
-<div class="loader" data-loader><p class="loader__logo" aria-hidden="true">Horizon</p><p class="loader__sub" aria-hidden="true">Terra · Luna</p>
+{fly}<div class="loader" data-loader><p class="loader__logo" aria-hidden="true">Horizon</p><p class="loader__sub" aria-hidden="true">Terra · Luna</p>
 <div class="loader__slow" data-slow hidden><p role="status">{t(lang, "slow")}</p><p>{t(lang, "slow2")}</p><div class="btns btns--center"><a class="btn btn--ghost" href="{url(lang, "/terra/")}">Terra</a><a class="btn btn--ghost" href="{url(lang, "/luna/")}">Luna</a></div></div>
 <div class="loader__bar" role="progressbar" aria-label="{t(lang, "loading")}"><span></span></div></div>
 <main id="content" tabindex="-1" class="home" data-home>

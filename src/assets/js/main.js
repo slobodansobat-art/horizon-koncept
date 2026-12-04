@@ -209,6 +209,43 @@
     // dodir van kuće spušta kuću
     document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !e.target.closest(".hlabel, [data-hit]")) lift(null); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") lift(null); });
+
+    // klik na kuću: kamera "doleti" do kuće (kratak video), pa se otvara stranica kuće u istom kadru
+    const fly = $("[data-fly]");
+    if (fly && matchMedia("(min-width: 700px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const vid = $("video", fly);
+      const houseOf = (a) => { const m = (a.getAttribute("href") || "").match(/\/(terra|luna)\/$/); return m ? m[1] : null; };
+      let ready = null, going = false;
+      const prep = (h) => {
+        if (!fly.dataset["v" + h] || ready === h) return;
+        ready = h; vid.src = fly.dataset["v" + h]; vid.preload = "auto"; vid.load();
+        const im = new Image(); im.sizes = "100vw"; im.srcset = fly.dataset["i" + h]; // slika kuće u keš, da stranica kuće odmah ima kadar
+      };
+      const links = $$("a", home).filter(houseOf);
+      links.forEach((a) => {
+        a.addEventListener("pointerenter", () => prep(houseOf(a)));
+        a.addEventListener("focus", () => prep(houseOf(a)));
+      });
+      home.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest("a");
+        if (!a || e.defaultPrevented || going || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const h = houseOf(a); if (!h || !fly.dataset["v" + h]) return;
+        e.preventDefault(); going = true; prep(h);
+        const href = new URL(a.getAttribute("href"), location.href).href; let left = false;
+        const go = () => { if (left) return; left = true; location.href = href; };
+        fly.hidden = false; requestAnimationFrame(() => fly.classList.add("is-on"));
+        vid.currentTime = 0; vid.playbackRate = 1.25; // klip traje ~3,4 s umesto 4,2 s
+        const p = vid.play(); if (p && p.catch) p.catch(go);
+        const slow = setTimeout(() => { if (vid.paused || vid.currentTime < 0.05) go(); }, 2500); // video nije krenuo: idi odmah
+        vid.addEventListener("playing", () => clearTimeout(slow), { once: true });
+        vid.addEventListener("ended", () => { fly.classList.add("is-end"); setTimeout(go, 560); }, { once: true });
+        vid.addEventListener("error", go, { once: true });
+        fly.addEventListener("click", go, { once: true });
+        addEventListener("keydown", (k) => { if (k.key === "Escape") go(); }, { once: true });
+      });
+      // povratak dugmetom "nazad" (stranica iz keša): skloni prelet
+      addEventListener("pageshow", (e) => { if (e.persisted) { going = false; fly.classList.remove("is-on", "is-end"); fly.hidden = true; vid.pause(); } });
+    }
   }
 
   /* ------------------------------------------------ stranica kuće */
