@@ -233,7 +233,7 @@ body:has(dialog[open]){overflow:hidden}
   .hlist__a:last-child{border-bottom:1px solid #2E3946}
   .hlist__name{font-family:var(--serif);font-size:30px}
   .hlist__meta{display:flex;align-items:center;gap:4px;font-size:15px;color:var(--soft)}
-  .home__note{position:relative;right:auto;bottom:auto;padding:12px 20px calc(14px + var(--safe-b))}
+  .home__note{position:relative;left:auto;right:auto;bottom:auto;padding:12px 20px calc(14px + var(--safe-b))}
 }
 
 /* ---------- stranica kuće ---------- */
